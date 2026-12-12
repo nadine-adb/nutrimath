@@ -1270,7 +1270,7 @@ elif st.session_state.page == "faqs":
 elif st.session_state.page == "about":
     st.markdown('<div class="card-eyebrow">PROJECT TEAM</div>', unsafe_allow_html=True)
     st.title("About Us")
-    st.caption("MATH 018 Linear Algebra Programming Project — Group 5")
+    st.caption("Linear Algebra Project — Group 5")
 
     st.markdown(
         f'<div class="clean-card">'
@@ -1286,14 +1286,14 @@ elif st.session_state.page == "about":
     m_col1, m_col2 = st.columns(2, gap="medium")
     with m_col1:
         st.markdown(
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 01</div><strong>Member Name 1</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Lead Developer &amp; RREF Algorithm</span></div>'
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 02</div><strong>Member Name 2</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Mathematical Modeling &amp; Sample Computations</span></div>'
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 03</div><strong>Member Name 3</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Documentation &amp; Methodology</span></div>',
+            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 01</div><strong>Nadine Bagoyoro</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Developer</span></div>'
+            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 02</div><strong>Aishee Nunez</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Planner</span></div>'
+            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 03</div><strong>Ralph Padilla</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Planner</span></div>',
             unsafe_allow_html=True
         )
     with m_col2:
         st.markdown(
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 04</div><strong>Member Name 4</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Testing &amp; Quality Assurance</span></div>'
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 05</div><strong>Member Name 5</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Presentation &amp; Demonstration</span></div>',
+            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 04</div><strong>Rizza Capinpin</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Documentation</span></div>'
+            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 05</div><strong>Kent Omandac</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Documentation</span></div>',
             unsafe_allow_html=True
         )
