@@ -160,7 +160,7 @@ if "load_sample" in st.query_params:
     if chosen_sample in ALL_SAMPLES:
         load_sample_into_balancer(chosen_sample, redirect=True)
 
-# --- EDITORIAL COLOR TOKENS ---
+# --- FORCED LIGHT EDITORIAL COLOR TOKENS ---
 MAROON_DARK = "#3A0D12"
 MAROON_PRIMARY = "#8A242B"
 MAROON_HOVER = "#6F1B21"
@@ -175,58 +175,64 @@ sinigang_b64 = get_base64_image(SINIGANG_IMAGE_PATH)
 logo_icon_b64 = get_base64_image(LOGO_ICON_PATH)
 is_home = (st.session_state.page == "home")
 
-
 if is_home:
-    app_bg_css = f"""
-        background: linear-gradient(
-            90deg,
-            {MAROON_DARK} 0%,
-            {MAROON_DARK} 28%,
-            {CREAM_BG} 28%,
-            {CREAM_BG} 100%
-        ) !important;
-        background-image:
-            linear-gradient(90deg, {MAROON_DARK} 0%, {MAROON_DARK} 28%, transparent 28%),
-            linear-gradient(to right, rgba(138, 36, 43, 0.045) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(138, 36, 43, 0.045) 1px, transparent 1px) !important;
-        background-size: 100% 100%, 40px 40px, 40px 40px !important;
-        height: 100vh !important;
-        max-height: 100vh !important;
-        overflow: hidden !important;
-    """
-    viewport_lock_css = """
-        html, body, .stApp, [data-testid="stAppViewContainer"], section.main {
-            height: 100vh !important;
-            max-height: 100vh !important;
-            overflow: hidden !important;
-        }
+    home_bg_rule = f"""
+        .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {{
+            background-color: {CREAM_BG} !important;
+            background: linear-gradient(
+                90deg,
+                {MAROON_DARK} 0%,
+                {MAROON_DARK} 28%,
+                {CREAM_BG} 28%,
+                {CREAM_BG} 100%
+            ) !important;
+            background-image:
+                linear-gradient(90deg, {MAROON_DARK} 0%, {MAROON_DARK} 28%, transparent 28%),
+                linear-gradient(to right, rgba(138, 36, 43, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(138, 36, 43, 0.045) 1px, transparent 1px) !important;
+            background-size: 100% 100%, 40px 40px, 40px 40px !important;
+            color: {TEXT_MAIN} !important;
+        }}
+        @media (max-width: 900px) {{
+            .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {{
+                background: {CREAM_BG} !important;
+                background-image: none !important;
+                overflow-y: auto !important;
+                height: auto !important;
+                max-height: none !important;
+            }}
+        }}
     """
     container_pad_css = """
         padding-top: 3.35rem !important;
-        padding-bottom: 0rem !important;
+        padding-bottom: 1.5rem !important;
     """
 else:
-    app_bg_css = f"background-color: {CREAM_BG} !important;"
-    viewport_lock_css = ""
+    home_bg_rule = f"""
+        .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {{
+            background-color: {CREAM_BG} !important;
+            background: {CREAM_BG} !important;
+            color: {TEXT_MAIN} !important;
+        }}
+    """
     container_pad_css = """
         padding-top: 3.85rem !important;
         padding-bottom: 1.8rem !important;
     """
 
 
-# --- GLOBAL EDITORIAL CSS ---
+# --- GLOBAL EDITORIAL CSS (Forced Light Theme + Responsive Breakpoints) ---
 st.markdown(f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap');
 
-    :root, .stApp {{
+    :root, .stApp, [data-testid="stAppViewContainer"] {{
+        color-scheme: light !important;
         --primary-color: {MAROON_PRIMARY};
         --background-color: {CREAM_BG};
         --secondary-background-color: {CARD_BG};
         --text-color: {TEXT_MAIN};
     }}
-
-    {viewport_lock_css}
 
     html, body, .stApp, button, input, select, textarea, p, label, h1, h2, h3, h4,
     div:not([data-testid="stIconMaterial"]),
@@ -258,17 +264,14 @@ st.markdown(f"""
         animation: none !important;
     }}
 
-    .stApp {{
-        {app_bg_css}
-        color: {TEXT_MAIN} !important;
-    }}
+    {home_bg_rule}
 
     .block-container {{
         max-width: 1380px !important;
         margin: 0 auto !important;
         {container_pad_css}
-        padding-left: clamp(1rem, 3vw, 2.5rem) !important;
-        padding-right: clamp(1rem, 3vw, 2.5rem) !important;
+        padding-left: clamp(0.85rem, 3vw, 2.5rem) !important;
+        padding-right: clamp(0.85rem, 3vw, 2.5rem) !important;
     }}
 
     /* FROZEN TOP NAVBAR */
@@ -278,10 +281,10 @@ st.markdown(f"""
         left: 0 !important;
         right: 0 !important;
         width: 100% !important;
-        height: 58px !important;
+        min-height: 58px !important;
         z-index: 99999 !important;
         background-color: {CREAM_BG} !important;
-        padding: 8px clamp(1rem, 3.5vw, 3rem) !important;
+        padding: 8px clamp(0.75rem, 3vw, 3rem) !important;
         border-bottom: 1px solid {BORDER_SUBTLE} !important;
     }}
 
@@ -289,6 +292,7 @@ st.markdown(f"""
         max-width: 1380px !important;
         margin: 0 auto !important;
         align-items: center !important;
+        flex-wrap: wrap !important;
     }}
 
     /* Clickable Brand Logo + AS IS NutriMath Text */
@@ -315,13 +319,13 @@ st.markdown(f"""
         font-size: 20px;
         font-weight: 800;
         letter-spacing: -0.4px;
-        color: {MAROON_PRIMARY};
+        color: {MAROON_PRIMARY} !important;
     }}
 
-    /* Nav Links & Buttons */
+    /* Nav Links & Buttons (Forced Light Colors) */
     div.stButton > button {{
         white-space: nowrap !important;
-        font-size: 13.5px !important;
+        font-size: 13px !important;
         transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease !important;
     }}
     div.stButton > button[kind="primary"] {{
@@ -331,7 +335,8 @@ st.markdown(f"""
         font-weight: 600 !important;
         border-radius: 10px !important;
     }}
-    div.stButton > button[kind="primary"] p {{
+    div.stButton > button[kind="primary"] p,
+    div.stButton > button[kind="primary"] span {{
         color: #FFFFFF !important;
     }}
     div.stButton > button[kind="primary"]:hover {{
@@ -345,7 +350,8 @@ st.markdown(f"""
         font-weight: 500 !important;
         border-radius: 10px !important;
     }}
-    div.stButton > button[kind="secondary"] p {{
+    div.stButton > button[kind="secondary"] p,
+    div.stButton > button[kind="secondary"] span {{
         color: {TEXT_MAIN} !important;
     }}
     div.stButton > button[kind="secondary"]:hover {{
@@ -353,7 +359,7 @@ st.markdown(f"""
         border-color: {MAROON_PRIMARY} !important;
     }}
 
-    /* PINNED BOTTOM FOOTER (Home Page Only — Clean Borderless Link) */
+    /* PINNED BOTTOM FOOTER (Home Page Only) */
     .st-key-bottom_footer_bar {{
         position: fixed !important;
         bottom: 6px !important;
@@ -387,36 +393,30 @@ st.markdown(f"""
         color: {MAROON_PRIMARY} !important;
     }}
 
-    /* Align Left Bowl & Right Hero Block Evenly at Vertical Center */
-    div[data-testid="stHorizontalBlock"]:has(.bowl-stage-seamless) {{
-        height: calc(100vh - 94px) !important;
-        min-height: 0 !important;
-        align-items: center !important;
-        margin: 0 !important;
-    }}
-
-    /* Original Extra-Large Sinigang Bowl Photo (485px) */
+    /* Responsive Sinigang Bowl Photo */
     .bowl-stage-seamless {{
         position: relative;
         width: 100%;
-        height: 495px;
+        max-width: 520px;
+        height: min(495px, 68vw);
+        min-height: 270px;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin: 0;
+        margin: 0 auto;
         overflow: visible;
     }}
 
     .bowl-frame {{
         position: relative;
-        width: 485px;
-        height: 485px;
-        min-width: 485px;
-        min-height: 485px;
+        width: min(475px, 64vw);
+        height: min(475px, 64vw);
+        min-width: 240px;
+        min-height: 240px;
         border-radius: 50%;
-        padding: 14px;
+        padding: clamp(8px, 1.4vw, 14px);
         background: #2B2524;
-        box-shadow: 0 28px 56px rgba(20, 10, 12, 0.38);
+        box-shadow: 0 24px 48px rgba(20, 10, 12, 0.34);
         z-index: 2;
     }}
     .bowl-frame img {{
@@ -427,32 +427,32 @@ st.markdown(f"""
         display: block;
     }}
 
-    /* Callout Pills Positioned Cleanly Around the 485px Bowl */
+    /* Callout Pills Positioned Around the Bowl */
     .callout-pill {{
         position: absolute;
-        background: #FFFFFF;
-        color: {TEXT_MAIN};
+        background: {CARD_BG} !important;
+        color: {TEXT_MAIN} !important;
         border: 1px solid {BORDER_SUBTLE};
         border-radius: 8px;
-        padding: 6px 12px;
-        font-size: 11.5px;
+        padding: 5px 10px;
+        font-size: clamp(10px, 1vw, 11.5px);
         font-weight: 600;
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
         z-index: 4;
         white-space: nowrap;
     }}
-    .pill-x1 {{ top: 34px; left: -12px; }}
-    .pill-x2 {{ top: 34px; right: -12px; }}
-    .pill-x3 {{ bottom: 34px; left: -12px; }}
-    .pill-x4 {{ bottom: 34px; right: -12px; }}
+    .pill-x1 {{ top: 8%; left: 0; }}
+    .pill-x2 {{ top: 8%; right: 0; }}
+    .pill-x3 {{ bottom: 8%; left: 0; }}
+    .pill-x4 {{ bottom: 8%; right: 0; }}
 
-    /* Right Column Editorial Typography (Original Sizes) */
+    /* Right Column Editorial Typography (Explicit Light Colors) */
     .hero-right-wrap {{
         padding-top: 0;
     }}
     .hero-title-editorial {{
         font-family: 'Manrope', sans-serif !important;
-        font-size: clamp(32px, 3.5vw, 44px);
+        font-size: clamp(28px, 3.4vw, 44px);
         font-weight: 800;
         line-height: 1.08;
         letter-spacing: -1px;
@@ -461,24 +461,32 @@ st.markdown(f"""
         margin-bottom: 10px;
     }}
     .hero-sub-editorial {{
-        font-size: 15px;
+        font-size: clamp(13.5px, 1.25vw, 15px);
         line-height: 1.5;
         color: {TEXT_MUTED} !important;
         margin-bottom: 16px;
         max-width: 560px;
     }}
+    .hero-sub-editorial strong {{
+        color: {TEXT_MAIN} !important;
+    }}
 
-    /* Uniform Sample Meal Cards (Original Sizes) */
+    /* Responsive Sample Meal Cards Grid */
     .sample-cards-grid {{
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 13px;
+        gap: 12px;
         margin-top: 8px;
         align-items: stretch;
     }}
-    @media (max-width: 900px) {{
+    @media (max-width: 1100px) {{
         .sample-cards-grid {{
             grid-template-columns: repeat(2, 1fr);
+        }}
+    }}
+    @media (max-width: 520px) {{
+        .sample-cards-grid {{
+            grid-template-columns: 1fr;
         }}
     }}
 
@@ -486,10 +494,10 @@ st.markdown(f"""
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        background-color: {CARD_BG};
+        background-color: {CARD_BG} !important;
         border: 1px solid {BORDER_SUBTLE};
         border-radius: 14px;
-        padding: 12px;
+        padding: 11px;
         text-decoration: none !important;
         color: {TEXT_MAIN} !important;
         box-shadow: 0 4px 12px rgba(35, 25, 26, 0.05);
@@ -503,10 +511,10 @@ st.markdown(f"""
     }}
     .sample-meal-thumb-box {{
         width: 100%;
-        height: 126px;
+        height: 120px;
         border-radius: 10px;
         overflow: hidden;
-        margin-bottom: 10px;
+        margin-bottom: 9px;
         background: {SOFT_TINT};
     }}
     .sample-meal-thumb-box img {{
@@ -519,33 +527,34 @@ st.markdown(f"""
     .sample-meal-title {{
         font-size: 12.5px;
         font-weight: 700;
-        color: {TEXT_MAIN};
+        color: {TEXT_MAIN} !important;
         line-height: 1.25;
         margin-bottom: 4px;
-        min-height: 31px;
+        min-height: 30px;
         display: flex;
         align-items: center;
     }}
     .sample-meal-meta {{
         font-size: 11px;
-        color: {TEXT_MUTED};
+        color: {TEXT_MUTED} !important;
     }}
     .sample-meal-meta strong {{
-        color: {MAROON_PRIMARY};
+        color: {MAROON_PRIMARY} !important;
         font-weight: 700;
     }}
 
-    /* Option 3: Live Equation Constraints Preview Pill */
+    /* 4-Constraint Matrix Strip */
     .equation-strip-card {{
         margin-top: 14px;
-        background-color: {CARD_BG};
+        background-color: {CARD_BG} !important;
         border: 1px solid {BORDER_SUBTLE};
         border-radius: 12px;
         padding: 10px 14px;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
+        gap: 8px;
         box-shadow: 0 3px 10px rgba(35, 25, 26, 0.03);
     }}
     .equation-strip-label {{
@@ -553,7 +562,7 @@ st.markdown(f"""
         font-weight: 700;
         letter-spacing: 0.7px;
         text-transform: uppercase;
-        color: {MAROON_PRIMARY};
+        color: {MAROON_PRIMARY} !important;
         white-space: nowrap;
     }}
     .equation-strip-pills {{
@@ -563,8 +572,8 @@ st.markdown(f"""
         gap: 6px;
     }}
     .eq-chip {{
-        background-color: {SOFT_TINT};
-        color: {TEXT_MAIN};
+        background-color: {SOFT_TINT} !important;
+        color: {TEXT_MAIN} !important;
         border: 1px solid {BORDER_SUBTLE};
         border-radius: 7px;
         padding: 3px 9px;
@@ -586,7 +595,7 @@ st.markdown(f"""
         }}
     }}
     .compact-step-card {{
-        background-color: {CARD_BG};
+        background-color: {CARD_BG} !important;
         border: 1px solid {BORDER_SUBTLE};
         border-radius: 10px;
         padding: 9px 12px;
@@ -595,17 +604,18 @@ st.markdown(f"""
     }}
     .compact-step-card strong {{
         font-size: 12.5px;
-        color: {TEXT_MAIN};
+        color: {TEXT_MAIN} !important;
         display: block;
         margin-bottom: 2px;
     }}
     .compact-step-card span {{
-        color: {TEXT_MUTED};
+        color: {TEXT_MUTED} !important;
     }}
 
     /* Clean Cards & Result Badges */
     .clean-card {{
-        background-color: {CARD_BG};
+        background-color: {CARD_BG} !important;
+        color: {TEXT_MAIN} !important;
         padding: 14px 16px;
         border-radius: 12px;
         border: 1px solid {BORDER_SUBTLE};
@@ -613,7 +623,8 @@ st.markdown(f"""
         margin-bottom: 10px;
     }}
     .result-card {{
-        background-color: {CARD_BG};
+        background-color: {CARD_BG} !important;
+        color: {TEXT_MAIN} !important;
         padding: 16px 18px;
         border-radius: 14px;
         border: 1px solid {BORDER_SUBTLE};
@@ -623,12 +634,12 @@ st.markdown(f"""
         font-family: 'Manrope', sans-serif !important;
         font-size: 28px;
         font-weight: 800;
-        color: {TEXT_MAIN};
+        color: {TEXT_MAIN} !important;
         line-height: 1.15;
         margin: 4px 0 8px 0;
     }}
     .cost-pill-ok {{
-        background-color: #F4EFEA;
+        background-color: #F4EFEA !important;
         color: {TEXT_MAIN} !important;
         padding: 3px 10px;
         border-radius: 20px;
@@ -637,7 +648,7 @@ st.markdown(f"""
         display: inline-block;
     }}
     .cost-pill-neg {{
-        background-color: #FDECEA;
+        background-color: #FDECEA !important;
         color: #B42318 !important;
         padding: 3px 10px;
         border-radius: 20px;
@@ -654,7 +665,7 @@ st.markdown(f"""
         margin-bottom: 4px;
     }}
     .badge {{
-        background-color: #F5E4E5;
+        background-color: #F5E4E5 !important;
         color: {MAROON_PRIMARY} !important;
         padding: 3px 10px;
         border-radius: 20px;
@@ -664,7 +675,7 @@ st.markdown(f"""
         margin: 4px 0;
     }}
     .phase-header {{
-        background-color: {MAROON_PRIMARY};
+        background-color: {MAROON_PRIMARY} !important;
         color: #FFFFFF !important;
         padding: 8px 14px;
         border-radius: 8px;
@@ -674,14 +685,20 @@ st.markdown(f"""
         margin-bottom: 8px;
     }}
 
-    /* Inputs & Expanders */
+    /* Inputs & Expanders (Forced Light) */
     [data-testid="stTextInput"] div[data-baseweb="input"],
     [data-testid="stNumberInput"] div[data-baseweb="input"],
     [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
     [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {{
         background-color: {CARD_BG} !important;
+        color: {TEXT_MAIN} !important;
         border: 1px solid {BORDER_SUBTLE} !important;
         border-radius: 10px !important;
+    }}
+    [data-testid="stTextInput"] input,
+    [data-testid="stNumberInput"] input {{
+        color: {TEXT_MAIN} !important;
+        background-color: {CARD_BG} !important;
     }}
     input::placeholder {{
         color: #9A8F8C !important;
@@ -693,25 +710,38 @@ st.markdown(f"""
     }}
     [data-testid="stExpander"] {{
         background-color: {CARD_BG} !important;
+        color: {TEXT_MAIN} !important;
         border: 1px solid {BORDER_SUBTLE} !important;
         border-radius: 12px !important;
     }}
 
-    /* HOMEPAGE ONLY - REMOVE VERTICAL SCROLL */
-    .stApp:has(.bowl-stage-seamless) {{
-        height: 100vh !important;
-        max-height: 100vh !important;
-        overflow: hidden !important;
+    /* Desktop Single-Viewport Lock for Home Only */
+    @media (min-width: 901px) {{
+        .stApp:has(.bowl-stage-seamless),
+        .stApp:has(.bowl-stage-seamless) [data-testid="stMain"] {{
+            height: 100vh !important;
+            max-height: 100vh !important;
+            overflow: hidden !important;
+        }}
+        .stApp:has(.bowl-stage-seamless) .block-container {{
+            padding-bottom: 0 !important;
+        }}
+        div[data-testid="stHorizontalBlock"]:has(.bowl-stage-seamless) {{
+            height: calc(100vh - 94px) !important;
+            min-height: 0 !important;
+            align-items: center !important;
+            margin: 0 !important;
+        }}
     }}
-
-    .stApp:has(.bowl-stage-seamless) [data-testid="stMain"] {{
-        height: 100vh !important;
-        max-height: 100vh !important;
-        overflow: hidden !important;
-    }}
-
-    .stApp:has(.bowl-stage-seamless) .block-container {{
-        padding-bottom: 0 !important;
+    @media (max-width: 900px) {{
+        .st-key-top_navbar {{
+            height: auto !important;
+            padding: 8px 12px !important;
+        }}
+        .block-container {{
+            padding-top: 6.5rem !important;
+            padding-bottom: 3rem !important;
+        }}
     }}
     </style>
 """, unsafe_allow_html=True)
@@ -780,7 +810,7 @@ with st.container(key="top_navbar"):
 
 
 # ==============================================================================
-# VIEW 1: SYMMETRICAL LAPTOP HOMEPAGE (Balanced Top & Bottom Padding, Centered)
+# VIEW 1: SYMMETRICAL HOMEPAGE (Balanced Top & Bottom Padding, Centered)
 # ==============================================================================
 if st.session_state.page == "home":
     left_stage, right_hero = st.columns([1.0, 1.1], gap="large")
@@ -789,7 +819,7 @@ if st.session_state.page == "home":
         img_tag = (
             f'<img src="{sinigang_b64}" alt="Pork Sinigang Bowl">'
             if sinigang_b64
-            else '<div style="color:#fff;text-align:center;padding-top:205px;">Sinigang na Baboy.jpg</div>'
+            else '<div style="color:#fff;text-align:center;padding-top:140px;">Sinigang na Baboy.jpg</div>'
         )
         st.markdown(
             f'<div class="bowl-stage-seamless">'
@@ -805,10 +835,10 @@ if st.session_state.page == "home":
     with right_hero:
         st.markdown(
             '<div class="hero-right-wrap">'
-            '<div class="hero-title-editorial">Plan meals that fit<br>your budget and <br>nutrition goals.</div>'
+            '<div class="hero-title-editorial">Plan every gram.<br>Around your budget &amp; nutrition.</div>'
             '<div class="hero-sub-editorial">'
-            'Find the right ingredient portions through<strong> matrix calculations</strong> '
-            'that consider calories, protein, serving weight, and budget in every meal.'
+            'Compute exact ingredient portions in seconds with <strong>4×4 matrix math</strong>. '
+            'Perfect cost, calorie, protein, and serving weight balance for Filipino meals.'
             '</div>'
             '</div>',
             unsafe_allow_html=True
@@ -854,7 +884,6 @@ if st.session_state.page == "home":
         cards_html.append("</div>")
         st.markdown("".join(cards_html), unsafe_allow_html=True)
 
-        # Option 3: 4-Constraint Matrix Strip (Fills whitespace cleanly before About Us)
         st.markdown(
             '<div class="equation-strip-card">'
             '<span class="equation-strip-label">4×4 System Constraints</span>'
@@ -868,7 +897,7 @@ if st.session_state.page == "home":
             unsafe_allow_html=True
         )
 
-    # PINNED BOTTOM FOOTER (Home Page Only — Clean Borderless Link, No Course Subtitle)
+    # PINNED BOTTOM FOOTER (Home Page Only)
     with st.container(key="bottom_footer_bar"):
         f_left, f_center, f_right = st.columns([2.7, 0.6, 2.7])
         with f_center:
@@ -1241,13 +1270,13 @@ elif st.session_state.page == "faqs":
 elif st.session_state.page == "about":
     st.markdown('<div class="card-eyebrow">PROJECT TEAM</div>', unsafe_allow_html=True)
     st.title("About Us")
-    st.caption("Linear Algebra Programming Project — Group 5")
+    st.caption("MATH 018 Linear Algebra Programming Project — Group 5")
 
     st.markdown(
         f'<div class="clean-card">'
         f'<h4 style="margin-top:0;">About NutriMath</h4>'
         f'<p style="color:{TEXT_MUTED}; margin:0;">'
-        f'NutriMath is a web-based Pinoy Meal and Grocery Budget Balancer built in Python for <strong>Long Examination 2</strong>. '
+        f'NutriMath is a web-based Pinoy Meal and Grocery Budget Balancer built in Python for <strong>MATH 018 (Long Examination 2)</strong>. '
         f'It applies Systems of Linear Equations, Gaussian Elimination, and Gauss-Jordan Elimination (RREF) on a strict 4×4 square matrix to compute exact ingredient portions from user-defined budget and nutritional limits.'
         f'</p></div>',
         unsafe_allow_html=True
@@ -1257,14 +1286,14 @@ elif st.session_state.page == "about":
     m_col1, m_col2 = st.columns(2, gap="medium")
     with m_col1:
         st.markdown(
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 01</div><strong>Nadine Bagoyoro</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Developer</span></div>'
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 02</div><strong>Aishee Nunez</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Planning</span></div>'
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 03</div><strong>Ralph Padilla</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Planning</span></div>',
+            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 01</div><strong>Member Name 1</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Lead Developer &amp; RREF Algorithm</span></div>'
+            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 02</div><strong>Member Name 2</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Mathematical Modeling &amp; Sample Computations</span></div>'
+            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 03</div><strong>Member Name 3</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Documentation &amp; Methodology</span></div>',
             unsafe_allow_html=True
         )
     with m_col2:
         st.markdown(
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 04</div><strong>Rizza Capinpin</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Documentation</span></div>'
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 05</div><strong>Kent Omandac</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Documentation</span></div>',
+            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 04</div><strong>Member Name 4</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Testing &amp; Quality Assurance</span></div>'
+            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 05</div><strong>Member Name 5</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Presentation &amp; Demonstration</span></div>',
             unsafe_allow_html=True
         )
