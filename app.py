@@ -89,6 +89,8 @@ DEFAULT_SAMPLES = {
 # --- SESSION STATE INITIALIZATION ---
 if "page" not in st.session_state:
     st.session_state.page = "home"
+if "theme_mode" not in st.session_state:
+    st.session_state.theme_mode = "light"
 if "decimal_places" not in st.session_state:
     st.session_state.decimal_places = 2
 if "history" not in st.session_state:
@@ -118,6 +120,10 @@ ALL_SAMPLES = {**DEFAULT_SAMPLES, **st.session_state.custom_samples}
 
 def go_to_page(target: str):
     st.session_state.page = target
+
+
+def toggle_theme_mode():
+    st.session_state.theme_mode = "dark" if st.session_state.theme_mode == "light" else "light"
 
 
 def load_sample_into_balancer(sample_name: str, redirect: bool = True):
@@ -160,16 +166,42 @@ if "load_sample" in st.query_params:
     if chosen_sample in ALL_SAMPLES:
         load_sample_into_balancer(chosen_sample, redirect=True)
 
-# --- FORCED LIGHT EDITORIAL COLOR TOKENS ---
-MAROON_DARK = "#3A0D12"
-MAROON_PRIMARY = "#8A242B"
-MAROON_HOVER = "#6F1B21"
-CREAM_BG = "#F6F3EE"
-CARD_BG = "#FFFFFF"
-SOFT_TINT = "#EFEAE2"
-TEXT_MAIN = "#23191A"
-TEXT_MUTED = "#6D615E"
-BORDER_SUBTLE = "#E5DDD3"
+is_dark = (st.session_state.theme_mode == "dark")
+
+if is_dark:
+    palette = {
+        "bg_page": "#181012",
+        "bg_card": "#26181B",
+        "bg_input": "#211417",
+        "bg_soft": "#332024",
+        "accent_strip": "#48141A",
+        "accent_primary": "#E56570",
+        "accent_hover": "#F07A84",
+        "accent_soft": "#3D1F24",
+        "text_main": "#F8F2F0",
+        "text_muted": "#D3C2BF",
+        "border_subtle": "#4B3035",
+        "grid_line": "rgba(248, 242, 240, 0.04)",
+        "bowl_rim": "#361F23",
+        "shadow_card": "0 6px 16px rgba(0, 0, 0, 0.32)",
+    }
+else:
+    palette = {
+        "bg_page": "#F6F3EE",
+        "bg_card": "#FFFFFF",
+        "bg_input": "#FFFFFF",
+        "bg_soft": "#EFEAE2",
+        "accent_strip": "#3A0D12",
+        "accent_primary": "#8A242B",
+        "accent_hover": "#6F1B21",
+        "accent_soft": "#F5E4E5",
+        "text_main": "#23191A",
+        "text_muted": "#5C504D",
+        "border_subtle": "#DFD6CA",
+        "grid_line": "rgba(138, 36, 43, 0.045)",
+        "bowl_rim": "#2B2524",
+        "shadow_card": "0 4px 12px rgba(35, 25, 26, 0.05)",
+    }
 
 sinigang_b64 = get_base64_image(SINIGANG_IMAGE_PATH)
 logo_icon_b64 = get_base64_image(LOGO_ICON_PATH)
@@ -177,25 +209,21 @@ is_home = (st.session_state.page == "home")
 
 if is_home:
     home_bg_rule = f"""
-        .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {{
-            background-color: {CREAM_BG} !important;
-            background: linear-gradient(
-                90deg,
-                {MAROON_DARK} 0%,
-                {MAROON_DARK} 28%,
-                {CREAM_BG} 28%,
-                {CREAM_BG} 100%
-            ) !important;
+        html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {{
+            background-color: {palette["bg_page"]} !important;
             background-image:
-                linear-gradient(90deg, {MAROON_DARK} 0%, {MAROON_DARK} 28%, transparent 28%),
-                linear-gradient(to right, rgba(138, 36, 43, 0.045) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(138, 36, 43, 0.045) 1px, transparent 1px) !important;
-            background-size: 100% 100%, 40px 40px, 40px 40px !important;
-            color: {TEXT_MAIN} !important;
+                linear-gradient(to right, {palette["grid_line"]} 1px, transparent 1px),
+                linear-gradient(to bottom, {palette["grid_line"]} 1px, transparent 1px),
+                linear-gradient(90deg, {palette["accent_strip"]} 0%, {palette["accent_strip"]} 28%, {palette["bg_page"]} 28%, {palette["bg_page"]} 100%) !important;
+            background-size: 40px 40px, 40px 40px, 100% 100% !important;
+            color: {palette["text_main"]} !important;
+        }}
+        [data-testid="stAppViewBlockContainer"], .block-container {{
+            background-color: transparent !important;
         }}
         @media (max-width: 900px) {{
-            .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {{
-                background: {CREAM_BG} !important;
+            html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {{
+                background: {palette["bg_page"]} !important;
                 background-image: none !important;
                 overflow-y: auto !important;
                 height: auto !important;
@@ -209,10 +237,13 @@ if is_home:
     """
 else:
     home_bg_rule = f"""
-        .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {{
-            background-color: {CREAM_BG} !important;
-            background: {CREAM_BG} !important;
-            color: {TEXT_MAIN} !important;
+        html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {{
+            background-color: {palette["bg_page"]} !important;
+            background-image: none !important;
+            color: {palette["text_main"]} !important;
+        }}
+        [data-testid="stAppViewBlockContainer"], .block-container {{
+            background-color: transparent !important;
         }}
     """
     container_pad_css = """
@@ -221,24 +252,75 @@ else:
     """
 
 
-# --- GLOBAL EDITORIAL CSS (Forced Light Theme + Responsive Breakpoints) ---
+# --- MANUAL LIGHT / DARK THEME CSS + FULL TEXT CONTRAST ---
 st.markdown(f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap');
 
-    :root, .stApp, [data-testid="stAppViewContainer"] {{
-        color-scheme: light !important;
-        --primary-color: {MAROON_PRIMARY};
-        --background-color: {CREAM_BG};
-        --secondary-background-color: {CARD_BG};
-        --text-color: {TEXT_MAIN};
+    :root, html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
+        --bg-page: {palette["bg_page"]};
+        --bg-card: {palette["bg_card"]};
+        --bg-input: {palette["bg_input"]};
+        --bg-soft: {palette["bg_soft"]};
+        --accent-strip: {palette["accent_strip"]};
+        --accent-primary: {palette["accent_primary"]};
+        --accent-hover: {palette["accent_hover"]};
+        --accent-soft: {palette["accent_soft"]};
+        --text-main: {palette["text_main"]};
+        --text-muted: {palette["text_muted"]};
+        --border-subtle: {palette["border_subtle"]};
+        --grid-line: {palette["grid_line"]};
+        --bowl-rim: {palette["bowl_rim"]};
+        --shadow-card: {palette["shadow_card"]};
+        color-scheme: {"dark" if is_dark else "light"};
     }}
 
-    html, body, .stApp, button, input, select, textarea, p, label, h1, h2, h3, h4,
-    div:not([data-testid="stIconMaterial"]),
-    span:not([data-testid="stIconMaterial"]):not(.material-symbols-rounded) {{
+    html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {{
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        color: {palette["text_main"]} !important;
         -webkit-font-smoothing: antialiased;
+    }}
+
+    /* GLOBAL STREAMLIT TEXT & HEADING CONTRAST */
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6,
+    [data-testid="stHeading"] h1,
+    [data-testid="stHeading"] h2,
+    [data-testid="stHeading"] h3,
+    [data-testid="stHeading"] h4,
+    [data-testid="stMarkdownContainer"],
+    [data-testid="stMarkdownContainer"] p,
+    [data-testid="stMarkdownContainer"] li,
+    [data-testid="stMarkdownContainer"] strong,
+    [data-testid="stWidgetLabel"],
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stWidgetLabel"] label,
+    [data-testid="stWidgetLabel"] span {{
+        color: {palette["text_main"]} !important;
+    }}
+
+    [data-testid="stCaptionContainer"],
+    [data-testid="stCaptionContainer"] p,
+    [data-testid="stCaptionContainer"] span,
+    [data-testid="stMarkdownContainer"] small {{
+        color: {palette["text_muted"]} !important;
+    }}
+
+    [data-testid="stMarkdownContainer"] code {{
+        background-color: {palette["bg_soft"]} !important;
+        color: {palette["accent_primary"]} !important;
+        border: 1px solid {palette["border_subtle"]} !important;
+        padding: 2px 6px !important;
+        border-radius: 5px !important;
+    }}
+
+    [data-testid="stCodeBlock"], [data-testid="stCodeBlock"] pre, [data-testid="stCodeBlock"] code {{
+        background-color: {palette["bg_input"]} !important;
+        color: {palette["text_main"]} !important;
+        border-color: {palette["border_subtle"]} !important;
+    }}
+
+    hr {{
+        border-color: {palette["border_subtle"]} !important;
     }}
 
     span[data-testid="stIconMaterial"], .material-symbols-rounded {{
@@ -283,9 +365,9 @@ st.markdown(f"""
         width: 100% !important;
         min-height: 58px !important;
         z-index: 99999 !important;
-        background-color: {CREAM_BG} !important;
+        background-color: {palette["bg_page"]} !important;
         padding: 8px clamp(0.75rem, 3vw, 3rem) !important;
-        border-bottom: 1px solid {BORDER_SUBTLE} !important;
+        border-bottom: 1px solid {palette["border_subtle"]} !important;
     }}
 
     .st-key-top_navbar div[data-testid="stHorizontalBlock"] {{
@@ -295,7 +377,6 @@ st.markdown(f"""
         flex-wrap: wrap !important;
     }}
 
-    /* Clickable Brand Logo + AS IS NutriMath Text */
     a.brand-lockup {{
         display: inline-flex;
         align-items: center;
@@ -303,10 +384,6 @@ st.markdown(f"""
         height: 38px;
         text-decoration: none !important;
         cursor: pointer;
-        transition: opacity 0.15s ease;
-    }}
-    a.brand-lockup:hover {{
-        opacity: 0.85;
     }}
     a.brand-lockup img {{
         height: 30px;
@@ -319,44 +396,42 @@ st.markdown(f"""
         font-size: 20px;
         font-weight: 800;
         letter-spacing: -0.4px;
-        color: {MAROON_PRIMARY} !important;
+        color: {palette["accent_primary"]} !important;
     }}
 
-    /* Nav Links & Buttons (Forced Light Colors) */
+    /* BUTTONS */
     div.stButton > button {{
         white-space: nowrap !important;
         font-size: 13px !important;
-        transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease !important;
+        border-radius: 10px !important;
     }}
     div.stButton > button[kind="primary"] {{
-        background-color: {MAROON_PRIMARY} !important;
-        border: 1px solid {MAROON_PRIMARY} !important;
+        background-color: {palette["accent_primary"]} !important;
+        border: 1px solid {palette["accent_primary"]} !important;
         color: #FFFFFF !important;
         font-weight: 600 !important;
-        border-radius: 10px !important;
     }}
     div.stButton > button[kind="primary"] p,
     div.stButton > button[kind="primary"] span {{
         color: #FFFFFF !important;
     }}
     div.stButton > button[kind="primary"]:hover {{
-        background-color: {MAROON_HOVER} !important;
-        border-color: {MAROON_HOVER} !important;
+        background-color: {palette["accent_hover"]} !important;
+        border-color: {palette["accent_hover"]} !important;
     }}
     div.stButton > button[kind="secondary"] {{
-        background-color: {CARD_BG} !important;
-        border: 1px solid {BORDER_SUBTLE} !important;
-        color: {TEXT_MAIN} !important;
+        background-color: {palette["bg_card"]} !important;
+        border: 1px solid {palette["border_subtle"]} !important;
+        color: {palette["text_main"]} !important;
         font-weight: 500 !important;
-        border-radius: 10px !important;
     }}
     div.stButton > button[kind="secondary"] p,
     div.stButton > button[kind="secondary"] span {{
-        color: {TEXT_MAIN} !important;
+        color: {palette["text_main"]} !important;
     }}
     div.stButton > button[kind="secondary"]:hover {{
-        background-color: {SOFT_TINT} !important;
-        border-color: {MAROON_PRIMARY} !important;
+        background-color: {palette["bg_soft"]} !important;
+        border-color: {palette["accent_primary"]} !important;
     }}
 
     /* PINNED BOTTOM FOOTER (Home Page Only) */
@@ -378,19 +453,11 @@ st.markdown(f"""
         padding: 2px 10px !important;
         min-height: 22px !important;
     }}
-    .st-key-bottom_footer_bar div.stButton > button:hover {{
-        background: transparent !important;
-        border: none !important;
-    }}
     .st-key-bottom_footer_bar div.stButton > button p {{
-        color: {TEXT_MUTED} !important;
+        color: {palette["text_muted"]} !important;
         font-size: 12.5px !important;
-        font-weight: 500 !important;
         text-decoration: underline;
         text-underline-offset: 3px;
-    }}
-    .st-key-bottom_footer_bar div.stButton > button:hover p {{
-        color: {MAROON_PRIMARY} !important;
     }}
 
     /* Responsive Sinigang Bowl Photo */
@@ -406,7 +473,6 @@ st.markdown(f"""
         margin: 0 auto;
         overflow: visible;
     }}
-
     .bowl-frame {{
         position: relative;
         width: min(475px, 64vw);
@@ -415,8 +481,8 @@ st.markdown(f"""
         min-height: 240px;
         border-radius: 50%;
         padding: clamp(8px, 1.4vw, 14px);
-        background: #2B2524;
-        box-shadow: 0 24px 48px rgba(20, 10, 12, 0.34);
+        background: {palette["bowl_rim"]};
+        box-shadow: 0 20px 42px rgba(0, 0, 0, 0.28);
         z-index: 2;
     }}
     .bowl-frame img {{
@@ -427,17 +493,16 @@ st.markdown(f"""
         display: block;
     }}
 
-    /* Callout Pills Positioned Around the Bowl */
     .callout-pill {{
         position: absolute;
-        background: {CARD_BG} !important;
-        color: {TEXT_MAIN} !important;
-        border: 1px solid {BORDER_SUBTLE};
+        background: {palette["bg_card"]} !important;
+        color: {palette["text_main"]} !important;
+        border: 1px solid {palette["border_subtle"]};
         border-radius: 8px;
         padding: 5px 10px;
         font-size: clamp(10px, 1vw, 11.5px);
         font-weight: 600;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        box-shadow: {palette["shadow_card"]};
         z-index: 4;
         white-space: nowrap;
     }}
@@ -446,32 +511,28 @@ st.markdown(f"""
     .pill-x3 {{ bottom: 8%; left: 0; }}
     .pill-x4 {{ bottom: 8%; right: 0; }}
 
-    /* Right Column Editorial Typography (Explicit Light Colors) */
-    .hero-right-wrap {{
-        padding-top: 0;
-    }}
+    .hero-right-wrap {{ padding-top: 0; }}
     .hero-title-editorial {{
         font-family: 'Manrope', sans-serif !important;
         font-size: clamp(28px, 3.4vw, 44px);
         font-weight: 800;
         line-height: 1.08;
         letter-spacing: -1px;
-        color: {TEXT_MAIN} !important;
+        color: {palette["text_main"]} !important;
         margin-top: 0;
         margin-bottom: 10px;
     }}
     .hero-sub-editorial {{
         font-size: clamp(13.5px, 1.25vw, 15px);
         line-height: 1.5;
-        color: {TEXT_MUTED} !important;
+        color: {palette["text_muted"]} !important;
         margin-bottom: 16px;
         max-width: 560px;
     }}
     .hero-sub-editorial strong {{
-        color: {TEXT_MAIN} !important;
+        color: {palette["text_main"]} !important;
     }}
 
-    /* Responsive Sample Meal Cards Grid */
     .sample-cards-grid {{
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -480,34 +541,29 @@ st.markdown(f"""
         align-items: stretch;
     }}
     @media (max-width: 1100px) {{
-        .sample-cards-grid {{
-            grid-template-columns: repeat(2, 1fr);
-        }}
+        .sample-cards-grid {{ grid-template-columns: repeat(2, 1fr); }}
     }}
     @media (max-width: 520px) {{
-        .sample-cards-grid {{
-            grid-template-columns: 1fr;
-        }}
+        .sample-cards-grid {{ grid-template-columns: 1fr; }}
     }}
 
     a.sample-meal-card {{
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        background-color: {CARD_BG} !important;
-        border: 1px solid {BORDER_SUBTLE};
+        background-color: {palette["bg_card"]} !important;
+        border: 1px solid {palette["border_subtle"]};
         border-radius: 14px;
         padding: 11px;
         text-decoration: none !important;
-        color: {TEXT_MAIN} !important;
-        box-shadow: 0 4px 12px rgba(35, 25, 26, 0.05);
-        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        color: {palette["text_main"]} !important;
+        box-shadow: {palette["shadow_card"]};
+        transition: transform 0.15s ease, border-color 0.15s ease;
         cursor: pointer;
     }}
     a.sample-meal-card:hover {{
         transform: translateY(-3px);
-        box-shadow: 0 12px 22px rgba(138, 36, 43, 0.15);
-        border-color: {MAROON_PRIMARY};
+        border-color: {palette["accent_primary"]};
     }}
     .sample-meal-thumb-box {{
         width: 100%;
@@ -515,7 +571,7 @@ st.markdown(f"""
         border-radius: 10px;
         overflow: hidden;
         margin-bottom: 9px;
-        background: {SOFT_TINT};
+        background: {palette["bg_soft"]};
     }}
     .sample-meal-thumb-box img {{
         width: 100%;
@@ -527,7 +583,7 @@ st.markdown(f"""
     .sample-meal-title {{
         font-size: 12.5px;
         font-weight: 700;
-        color: {TEXT_MAIN} !important;
+        color: {palette["text_main"]} !important;
         line-height: 1.25;
         margin-bottom: 4px;
         min-height: 30px;
@@ -536,18 +592,17 @@ st.markdown(f"""
     }}
     .sample-meal-meta {{
         font-size: 11px;
-        color: {TEXT_MUTED} !important;
+        color: {palette["text_muted"]} !important;
     }}
     .sample-meal-meta strong {{
-        color: {MAROON_PRIMARY} !important;
+        color: {palette["accent_primary"]} !important;
         font-weight: 700;
     }}
 
-    /* 4-Constraint Matrix Strip */
     .equation-strip-card {{
         margin-top: 14px;
-        background-color: {CARD_BG} !important;
-        border: 1px solid {BORDER_SUBTLE};
+        background-color: {palette["bg_card"]} !important;
+        border: 1px solid {palette["border_subtle"]};
         border-radius: 12px;
         padding: 10px 14px;
         display: flex;
@@ -555,14 +610,14 @@ st.markdown(f"""
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        box-shadow: 0 3px 10px rgba(35, 25, 26, 0.03);
+        box-shadow: {palette["shadow_card"]};
     }}
     .equation-strip-label {{
         font-size: 10.5px;
         font-weight: 700;
         letter-spacing: 0.7px;
         text-transform: uppercase;
-        color: {MAROON_PRIMARY} !important;
+        color: {palette["accent_primary"]} !important;
         white-space: nowrap;
     }}
     .equation-strip-pills {{
@@ -572,9 +627,9 @@ st.markdown(f"""
         gap: 6px;
     }}
     .eq-chip {{
-        background-color: {SOFT_TINT} !important;
-        color: {TEXT_MAIN} !important;
-        border: 1px solid {BORDER_SUBTLE};
+        background-color: {palette["bg_soft"]} !important;
+        color: {palette["text_main"]} !important;
+        border: 1px solid {palette["border_subtle"]};
         border-radius: 7px;
         padding: 3px 9px;
         font-size: 11.5px;
@@ -582,7 +637,6 @@ st.markdown(f"""
         white-space: nowrap;
     }}
 
-    /* Compact Horizontal Steps Strip */
     .compact-steps-grid {{
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -590,57 +644,61 @@ st.markdown(f"""
         margin-bottom: 14px;
     }}
     @media (max-width: 850px) {{
-        .compact-steps-grid {{
-            grid-template-columns: 1fr;
-        }}
+        .compact-steps-grid {{ grid-template-columns: 1fr; }}
     }}
     .compact-step-card {{
-        background-color: {CARD_BG} !important;
-        border: 1px solid {BORDER_SUBTLE};
+        background-color: {palette["bg_card"]} !important;
+        border: 1px solid {palette["border_subtle"]};
         border-radius: 10px;
         padding: 9px 12px;
         font-size: 12px;
         line-height: 1.38;
+        color: {palette["text_main"]} !important;
     }}
     .compact-step-card strong {{
         font-size: 12.5px;
-        color: {TEXT_MAIN} !important;
+        color: {palette["text_main"]} !important;
         display: block;
         margin-bottom: 2px;
     }}
     .compact-step-card span {{
-        color: {TEXT_MUTED} !important;
+        color: {palette["text_muted"]} !important;
     }}
 
-    /* Clean Cards & Result Badges */
     .clean-card {{
-        background-color: {CARD_BG} !important;
-        color: {TEXT_MAIN} !important;
+        background-color: {palette["bg_card"]} !important;
+        color: {palette["text_main"]} !important;
         padding: 14px 16px;
         border-radius: 12px;
-        border: 1px solid {BORDER_SUBTLE};
-        box-shadow: 0 3px 10px rgba(35, 25, 26, 0.04);
+        border: 1px solid {palette["border_subtle"]};
+        box-shadow: {palette["shadow_card"]};
         margin-bottom: 10px;
     }}
+    .clean-card strong, .clean-card h4 {{
+        color: {palette["text_main"]} !important;
+    }}
+    .clean-card span, .clean-card small, .clean-card p {{
+        color: {palette["text_muted"]} !important;
+    }}
     .result-card {{
-        background-color: {CARD_BG} !important;
-        color: {TEXT_MAIN} !important;
+        background-color: {palette["bg_card"]} !important;
+        color: {palette["text_main"]} !important;
         padding: 16px 18px;
         border-radius: 14px;
-        border: 1px solid {BORDER_SUBTLE};
-        box-shadow: 0 4px 12px rgba(35, 25, 26, 0.04);
+        border: 1px solid {palette["border_subtle"]};
+        box-shadow: {palette["shadow_card"]};
     }}
     .result-grams {{
         font-family: 'Manrope', sans-serif !important;
         font-size: 28px;
         font-weight: 800;
-        color: {TEXT_MAIN} !important;
+        color: {palette["text_main"]} !important;
         line-height: 1.15;
         margin: 4px 0 8px 0;
     }}
     .cost-pill-ok {{
-        background-color: #F4EFEA !important;
-        color: {TEXT_MAIN} !important;
+        background-color: {palette["bg_soft"]} !important;
+        color: {palette["text_main"]} !important;
         padding: 3px 10px;
         border-radius: 20px;
         font-size: 12px;
@@ -648,8 +706,8 @@ st.markdown(f"""
         display: inline-block;
     }}
     .cost-pill-neg {{
-        background-color: #FDECEA !important;
-        color: #B42318 !important;
+        background-color: #4A1C1C !important;
+        color: #FFD6D6 !important;
         padding: 3px 10px;
         border-radius: 20px;
         font-size: 12px;
@@ -657,7 +715,7 @@ st.markdown(f"""
         display: inline-block;
     }}
     .card-eyebrow {{
-        color: {MAROON_PRIMARY} !important;
+        color: {palette["accent_primary"]} !important;
         font-size: 10.5px;
         font-weight: 700;
         letter-spacing: 0.8px;
@@ -665,8 +723,8 @@ st.markdown(f"""
         margin-bottom: 4px;
     }}
     .badge {{
-        background-color: #F5E4E5 !important;
-        color: {MAROON_PRIMARY} !important;
+        background-color: {palette["accent_soft"]} !important;
+        color: {palette["accent_primary"]} !important;
         padding: 3px 10px;
         border-radius: 20px;
         font-size: 11.5px;
@@ -675,7 +733,7 @@ st.markdown(f"""
         margin: 4px 0;
     }}
     .phase-header {{
-        background-color: {MAROON_PRIMARY} !important;
+        background-color: {palette["accent_primary"]} !important;
         color: #FFFFFF !important;
         padding: 8px 14px;
         border-radius: 8px;
@@ -685,37 +743,72 @@ st.markdown(f"""
         margin-bottom: 8px;
     }}
 
-    /* Inputs & Expanders (Forced Light) */
+    /* Inputs, Stepper Buttons, Alerts, Dropdowns & Expanders */
     [data-testid="stTextInput"] div[data-baseweb="input"],
     [data-testid="stNumberInput"] div[data-baseweb="input"],
     [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
     [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {{
-        background-color: {CARD_BG} !important;
-        color: {TEXT_MAIN} !important;
-        border: 1px solid {BORDER_SUBTLE} !important;
+        background-color: {palette["bg_input"]} !important;
+        color: {palette["text_main"]} !important;
+        border: 1px solid {palette["border_subtle"]} !important;
         border-radius: 10px !important;
     }}
     [data-testid="stTextInput"] input,
-    [data-testid="stNumberInput"] input {{
-        color: {TEXT_MAIN} !important;
-        background-color: {CARD_BG} !important;
+    [data-testid="stNumberInput"] input,
+    [data-testid="stMultiSelect"] input {{
+        background-color: {palette["bg_input"]} !important;
+        color: {palette["text_main"]} !important;
+        -webkit-text-fill-color: {palette["text_main"]} !important;
+        caret-color: {palette["text_main"]} !important;
     }}
-    input::placeholder {{
-        color: #9A8F8C !important;
-        opacity: 1 !important;
+    [data-testid="stTextInput"] input::placeholder,
+    [data-testid="stMultiSelect"] input::placeholder {{
+        color: {palette["text_muted"]} !important;
+        opacity: 0.75;
+    }}
+    [data-testid="stNumberInput"] button {{
+        background-color: {palette["bg_soft"]} !important;
+        color: {palette["text_main"]} !important;
+        border-color: {palette["border_subtle"]} !important;
+    }}
+    div[data-baseweb="popover"],
+    div[data-baseweb="popover"] ul,
+    div[data-baseweb="popover"] li {{
+        background-color: {palette["bg_card"]} !important;
+        color: {palette["text_main"]} !important;
+    }}
+    div[data-baseweb="popover"] li:hover {{
+        background-color: {palette["bg_soft"]} !important;
+    }}
+    div[data-testid="stAlert"],
+    div[data-testid="stAlert"] > div {{
+        background-color: {palette["bg_soft"]} !important;
+        color: {palette["text_main"]} !important;
+        border-color: {palette["border_subtle"]} !important;
+    }}
+    div[data-testid="stAlert"] p,
+    div[data-testid="stAlert"] span,
+    div[data-testid="stAlert"] div {{
+        color: {palette["text_main"]} !important;
     }}
     span[data-baseweb="tag"] {{
-        background-color: {MAROON_PRIMARY} !important;
+        background-color: {palette["accent_primary"]} !important;
         color: #FFFFFF !important;
     }}
-    [data-testid="stExpander"] {{
-        background-color: {CARD_BG} !important;
-        color: {TEXT_MAIN} !important;
-        border: 1px solid {BORDER_SUBTLE} !important;
+    span[data-baseweb="tag"] span {{
+        color: #FFFFFF !important;
+    }}
+    [data-testid="stExpander"],
+    [data-testid="stExpander"] details,
+    [data-testid="stExpander"] summary,
+    [data-testid="stExpander"] summary p,
+    [data-testid="stExpander"] summary span {{
+        background-color: {palette["bg_card"]} !important;
+        color: {palette["text_main"]} !important;
+        border-color: {palette["border_subtle"]} !important;
         border-radius: 12px !important;
     }}
 
-    /* Desktop Single-Viewport Lock for Home Only */
     @media (min-width: 901px) {{
         .stApp:has(.bowl-stage-seamless),
         .stApp:has(.bowl-stage-seamless) [data-testid="stMain"] {{
@@ -748,11 +841,11 @@ st.markdown(f"""
 
 
 # ==============================================================================
-# FROZEN TOP NAVIGATION BAR (Clickable Brand Logo -> Home)
+# FROZEN TOP NAVIGATION BAR (Clickable Brand Logo -> Home + Light/Dark Button)
 # ==============================================================================
 with st.container(key="top_navbar"):
-    nav_brand, _, nav_home, nav_bal, nav_hist, nav_faqs, _, nav_cta = st.columns(
-        [1.6, 0.7, 0.85, 0.9, 1.0, 0.8, 0.8, 1.35]
+    nav_brand, _, nav_home, nav_bal, nav_hist, nav_faqs, nav_theme, nav_cta = st.columns(
+        [1.55, 0.45, 0.8, 0.88, 0.95, 0.75, 0.95, 1.3]
     )
 
     with nav_brand:
@@ -797,6 +890,15 @@ with st.container(key="top_navbar"):
             use_container_width=True,
             on_click=go_to_page,
             args=("faqs",)
+        )
+    with nav_theme:
+        theme_label = "☀️ Light" if is_dark else "🌙 Dark"
+        st.button(
+            theme_label,
+            key="nav_btn_theme",
+            type="secondary",
+            use_container_width=True,
+            on_click=toggle_theme_mode
         )
     with nav_cta:
         st.button(
@@ -1004,7 +1106,7 @@ elif st.session_state.page == "balancer":
                     f'<div class="card-eyebrow">x{idx + 1} • {info["tag"]}</div>'
                     f'<strong style="font-size:14px;">{item}</strong><br>'
                     f'<span class="badge">₱{info["price"]:.0f} / 100g</span><br>'
-                    f'<small style="color:{TEXT_MUTED};">{info["calories"]:.0f} kcal • {info["protein"]}g protein</small>'
+                    f'<small>{info["calories"]:.0f} kcal • {info["protein"]}g protein</small>'
                     f'</div>',
                     unsafe_allow_html=True
                 )
@@ -1210,7 +1312,7 @@ elif st.session_state.page == "history":
                 f'<strong>#{len(st.session_state.history) - idx} • {recipe_title}</strong>'
                 f'<span class="badge">{entry["status"]}</span>'
                 f'</div>'
-                f'<small style="color:{TEXT_MUTED};">{entry["timestamp"]} • {ingredients_text}</small><br><br>'
+                f'<small>{entry["timestamp"]} • {ingredients_text}</small><br><br>'
                 f'<strong>Targets:</strong> Total Budget ₱{entry["budget"]:.2f} (Seasonings ₱{seasoning_val:.2f}) | Calories {entry["calories"]:.0f} kcal | Protein {entry["protein"]:.1f}g | Weight {entry["weight"]:.0f}g<br>'
                 f'<strong>Computed Portions:</strong> {portions_text}'
                 f'</div>',
@@ -1235,33 +1337,33 @@ elif st.session_state.page == "faqs":
 
     with st.expander("1. Why does NutriMath strictly use 4 core ingredients (4×4 square system)?", expanded=True):
         st.markdown("""
-        NutriMath uses **Systems of Linear Equations**, **Gaussian Elimination**, and **Gauss-Jordan Elimination (Reduced Row Echelon Form or RREF)** implemented in `linear_algebra_solver.py`.
+NutriMath uses **Systems of Linear Equations**, **Gaussian Elimination**, and **Gauss-Jordan Elimination (Reduced Row Echelon Form or RREF)** implemented in `linear_algebra_solver.py`.
 
-        Because there are **four linear constraint equations** (**Core Ingredient Budget, Target Calories, Target Protein, and Total Serving Weight**), the system strictly requires **four unknown variables** ($x_1, x_2, x_3, x_4$) to form a **4×4 square coefficient matrix**:
+Because there are **four linear constraint equations** (**Core Ingredient Budget, Target Calories, Target Protein, and Total Serving Weight**), the system strictly requires **four unknown variables** ($x_1, x_2, x_3, x_4$) to form a **4×4 square coefficient matrix**:
 - **Core Budget Equation:** $\\text{Price}_1 x_1 + \\text{Price}_2 x_2 + \\text{Price}_3 x_3 + \\text{Price}_4 x_4 = \\text{Total Budget} - \\text{Seasonings Cost}$
 - **Calories Equation:** $\\text{Cal}_1 x_1 + \\text{Cal}_2 x_2 + \\text{Cal}_3 x_3 + \\text{Cal}_4 x_4 = \\text{Target Calories}$
 - **Protein Equation:** $\\text{Prot}_1 x_1 + \\text{Prot}_2 x_2 + \\text{Prot}_3 x_3 + \\text{Prot}_4 x_4 = \\text{Target Protein}$
 - **Total Weight Equation:** $100x_1 + 100x_2 + 100x_3 + 100x_4 = \\text{Target Serving Weight}$
 
-        Keeping the matrix strictly $4 \\times 4$ ensures a **unique exact solution** (one single gram measurement per ingredient) rather than infinitely many solutions with arbitrary free variables.
-        """)
+Keeping the matrix strictly $4 \\times 4$ ensures a **unique exact solution** (one single gram measurement per ingredient) rather than infinitely many solutions with arbitrary free variables.
+""")
 
     with st.expander("2. How do I balance a full Filipino dish like Sinigang or Pinakbet with only 4 slots?"):
         st.markdown("""
 - **Seasonings & Broth Allowance:** Minor cooking essentials like tamarind mix, garlic, onion, soy sauce, vinegar, and cooking oil are accounted for under the **Seasonings / Broth (₱)** field so they are deducted from your total budget without adding extra matrix columns.
 - **Grouped Veggie Mixes:** Use bundled options like **Sinigang Veggie Mix** or **Pinakbet Veggie Mix** as one of your four core variables alongside your main protein, secondary ingredient/root crop, and steamed rice.
-        """)
+""")
 
     with st.expander("3. What is the difference between Gaussian Elimination and Gauss-Jordan Elimination?"):
         st.markdown("""
 - **Phase 1 — Gaussian Elimination (Forward Elimination):** Turns the main diagonal into `1`s and turns all numbers **below** the diagonal into `0`s (**Row Echelon Form / REF**).
 - **Phase 2 — Gauss-Jordan Elimination (Backward Elimination):** Turns all numbers **above** the diagonal into `0`s as well (**Reduced Row Echelon Form / RREF**), giving the exact solution directly on the right-hand side.
-        """)
+""")
 
     with st.expander("4. What does a 'Negative Portion' warning mean?"):
         st.markdown("""
-        The RREF calculation is still mathematically accurate, but a negative value means your chosen targets cannot be realistically met with those four ingredients—for example, when the budget is too low for a very high protein or calorie goal. Increasing your budget or swapping an ingredient will give positive portions.
-        """)
+The RREF calculation is still mathematically accurate, but a negative value means your chosen targets cannot be realistically met with those four ingredients—for example, when the budget is too low for a very high protein or calorie goal. Increasing your budget or swapping an ingredient will give positive portions.
+""")
 
 
 # ==============================================================================
@@ -1273,12 +1375,12 @@ elif st.session_state.page == "about":
     st.caption("Linear Algebra Project — Group 5")
 
     st.markdown(
-        f'<div class="clean-card">'
-        f'<h4 style="margin-top:0;">About NutriMath</h4>'
-        f'<p style="color:{TEXT_MUTED}; margin:0;">'
-        f'NutriMath is a web-based Pinoy Meal and Grocery Budget Balancer built in Python for <strong>MATH 018 (Long Examination 2)</strong>. '
-        f'It applies Systems of Linear Equations, Gaussian Elimination, and Gauss-Jordan Elimination (RREF) on a strict 4×4 square matrix to compute exact ingredient portions from user-defined budget and nutritional limits.'
-        f'</p></div>',
+        '<div class="clean-card">'
+        '<h4 style="margin-top:0;">About NutriMath</h4>'
+        '<p style="margin:0;">'
+        'NutriMath is a web-based Pinoy Meal and Grocery Budget Balancer built in Python for <strong>MATH 018 (Long Examination 2)</strong>. '
+        'It applies Systems of Linear Equations, Gaussian Elimination, and Gauss-Jordan Elimination (RREF) on a strict 4×4 square matrix to compute exact ingredient portions from user-defined budget and nutritional limits.'
+        '</p></div>',
         unsafe_allow_html=True
     )
 
@@ -1286,14 +1388,14 @@ elif st.session_state.page == "about":
     m_col1, m_col2 = st.columns(2, gap="medium")
     with m_col1:
         st.markdown(
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 01</div><strong>Nadine Bagoyoro</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Developer</span></div>'
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 02</div><strong>Aishee Nunez</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Planner</span></div>'
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 03</div><strong>Ralph Padilla</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Planner</span></div>',
+            '<div class="clean-card"><div class="card-eyebrow">MEMBER 01</div><strong>Nadine Bagoyoro</strong><br><span>Developer</span></div>'
+            '<div class="clean-card"><div class="card-eyebrow">MEMBER 02</div><strong>Aishee Nunez</strong><br><span>Planner</span></div>'
+            '<div class="clean-card"><div class="card-eyebrow">MEMBER 03</div><strong>Ralph Padilla</strong><br><span>Planner</span></div>',
             unsafe_allow_html=True
         )
     with m_col2:
         st.markdown(
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 04</div><strong>Rizza Capinpin</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Documentation</span></div>'
-            f'<div class="clean-card"><div class="card-eyebrow">MEMBER 05</div><strong>Kent Omandac</strong><br><span style="color:{TEXT_MUTED}; font-size:13.5px;">Documentation</span></div>',
+            '<div class="clean-card"><div class="card-eyebrow">MEMBER 04</div><strong>Rizza Capinpin</strong><br><span>Documentation</span></div>'
+            '<div class="clean-card"><div class="card-eyebrow">MEMBER 05</div><strong>Kent Omandac</strong><br><span>Documentation</span></div>',
             unsafe_allow_html=True
         )
