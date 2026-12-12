@@ -123,7 +123,9 @@ def go_to_page(target: str):
 
 
 def toggle_theme_mode():
-    st.session_state.theme_mode = "dark" if st.session_state.theme_mode == "light" else "light"
+    new_theme = "dark" if st.session_state.theme_mode == "light" else "light"
+    st.session_state.theme_mode = new_theme
+    st.query_params["theme"] = new_theme
 
 
 def load_sample_into_balancer(sample_name: str, redirect: bool = True):
@@ -154,19 +156,25 @@ def load_history_entry(entry: dict):
     st.session_state.page = "balancer"
 
 
-# --- HANDLE URL QUERY PARAMS (Logo -> Home, Sample Card -> Balancer) ---
+# --- HANDLE URL QUERY PARAMS (Preserve Theme + Logo -> Home + Sample Card -> Balancer) ---
+if "theme" in st.query_params:
+    qp_theme = st.query_params["theme"]
+    if qp_theme in ("light", "dark"):
+        st.session_state.theme_mode = qp_theme
+
 if "nav" in st.query_params:
     if st.query_params["nav"] == "home":
         st.session_state.page = "home"
-    st.query_params.clear()
+    del st.query_params["nav"]
 
 if "load_sample" in st.query_params:
     chosen_sample = st.query_params["load_sample"]
-    st.query_params.clear()
+    del st.query_params["load_sample"]
     if chosen_sample in ALL_SAMPLES:
         load_sample_into_balancer(chosen_sample, redirect=True)
 
-is_dark = (st.session_state.theme_mode == "dark")
+current_theme = st.session_state.theme_mode
+is_dark = (current_theme == "dark")
 
 if is_dark:
     palette = {
@@ -252,7 +260,7 @@ else:
     """
 
 
-# --- MANUAL LIGHT / DARK THEME CSS + FULL TEXT CONTRAST ---
+# --- MANUAL LIGHT / DARK THEME CSS + FULL TEXT CONTRAST + MOBILE RESPONSIVE ---
 st.markdown(f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap');
@@ -356,7 +364,7 @@ st.markdown(f"""
         padding-right: clamp(0.85rem, 3vw, 2.5rem) !important;
     }}
 
-    /* FROZEN TOP NAVBAR */
+    /* FROZEN TOP NAVBAR (Desktop) */
     .st-key-top_navbar {{
         position: fixed !important;
         top: 0 !important;
@@ -826,14 +834,50 @@ st.markdown(f"""
             margin: 0 !important;
         }}
     }}
+
+    /* MOBILE COMPACT NAVBAR & RESPONSIVE LAYOUT */
     @media (max-width: 900px) {{
         .st-key-top_navbar {{
+            position: sticky !important;
+            top: 0 !important;
             height: auto !important;
-            padding: 8px 12px !important;
+            padding: 6px 10px !important;
+        }}
+        .st-key-top_navbar div[data-testid="stHorizontalBlock"] {{
+            display: grid !important;
+            grid-template-columns: repeat(3, 1fr) !important;
+            gap: 5px !important;
+        }}
+        .st-key-top_navbar div[data-testid="stColumn"]:nth-child(2) {{
+            display: none !important;
+        }}
+        .st-key-top_navbar div[data-testid="stColumn"]:nth-child(1) {{
+            grid-column: 1 / -1 !important;
+            display: flex !important;
+            justify-content: center !important;
+        }}
+        a.brand-lockup {{
+            height: 28px !important;
+        }}
+        a.brand-lockup img {{
+            height: 22px !important;
+            width: 22px !important;
+        }}
+        a.brand-lockup span {{
+            font-size: 17px !important;
+        }}
+        .st-key-top_navbar div.stButton > button {{
+            padding: 4px 6px !important;
+            min-height: 30px !important;
+            font-size: 11.5px !important;
         }}
         .block-container {{
-            padding-top: 6.5rem !important;
-            padding-bottom: 3rem !important;
+            padding-top: 1rem !important;
+            padding-bottom: 2.8rem !important;
+        }}
+        .st-key-bottom_footer_bar {{
+            position: static !important;
+            margin-top: 12px !important;
         }}
     }}
     </style>
@@ -851,7 +895,7 @@ with st.container(key="top_navbar"):
     with nav_brand:
         logo_img_tag = f'<img src="{logo_icon_b64}" alt="NutriMath Logo">' if logo_icon_b64 else ""
         st.markdown(
-            f'<a href="?nav=home" target="_self" class="brand-lockup">{logo_img_tag}<span>NutriMath</span></a>',
+            f'<a href="?nav=home&theme={current_theme}" target="_self" class="brand-lockup">{logo_img_tag}<span>NutriMath</span></a>',
             unsafe_allow_html=True
         )
     with nav_home:
@@ -978,7 +1022,7 @@ if st.session_state.page == "home":
             )
             encoded_name = quote(s_name)
             cards_html.append(
-                f'<a href="?load_sample={encoded_name}" target="_self" class="sample-meal-card">'
+                f'<a href="?load_sample={encoded_name}&theme={current_theme}" target="_self" class="sample-meal-card">'
                 f'<div>{thumb_html}<div class="sample-meal-title">{s_name}</div></div>'
                 f'<div class="sample-meal-meta"><strong>₱{s_data["budget"]:.0f}</strong> • {s_data["calories"]:.0f} kcal</div>'
                 f'</a>'
